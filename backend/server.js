@@ -1,9 +1,12 @@
-// backend/server.js
+// server.js
 const express = require("express");
 const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const path = require("path");
-const authRoutes = require("./routes/auth"); // authentication routes
+
+// Import routes
+const authRoutes = require("./routes/auth");
+const tasksRoutes = require("./routes/tasks");
 
 dotenv.config();
 
@@ -13,21 +16,15 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(express.json());
 
-// Serve static assets (CSS, JS, images) from "public"
+// Serve static files (CSS, JS, images) from "public"
 app.use(express.static(path.join(__dirname, "../public")));
 
-// MongoDB connection
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("✅ MongoDB connected successfully"))
-  .catch((err) => console.error("❌ MongoDB connection error:", err));
-
-// API routes
+// ------------------ API Routes ------------------
 app.use("/api/auth", authRoutes);
+app.use("/api/tasks", tasksRoutes); // ✅ mounted before frontend routes
 
-// Frontend routes
+// ------------------ Frontend Routes ------------------
 app.get("/", (req, res) => {
-  // Redirect root to /login
   res.redirect("/login");
 });
 
@@ -43,5 +40,11 @@ app.get("/dashboard", (req, res) => {
   res.sendFile(path.join(__dirname, "../views/dashboard.html"));
 });
 
-// Start server
+// ------------------ MongoDB Connection ------------------
+mongoose
+  .connect(process.env.MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => console.log("✅ MongoDB connected successfully"))
+  .catch((err) => console.error("❌ MongoDB connection error:", err));
+
+// ------------------ Start Server ------------------
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
